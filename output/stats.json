@@ -1,0 +1,445 @@
+{
+  "generated_at": "2026-06-18 20:15:35",
+  "total_events": 2515,
+  "total_alerts": 92,
+  "events_by_severity": {
+    "MEDIUM": 615,
+    "HIGH": 94,
+    "INFO": 994,
+    "LOW": 811,
+    "CRITICAL": 1
+  },
+  "events_by_category": {
+    "Security": 1705,
+    "System": 90,
+    "Unknown": 515,
+    "PowerShell": 205
+  },
+  "events_by_log": {
+    "security": 1705,
+    "system": 90,
+    "defender_operational": 515,
+    "powershell_classic": 119,
+    "powershell_operational": 86
+  },
+  "alerts_by_severity": {
+    "MEDIUM": 4,
+    "HIGH": 87,
+    "CRITICAL": 1
+  },
+  "top_event_ids": [
+    {
+      "event_id": 4624,
+      "count": 782
+    },
+    {
+      "event_id": 4672,
+      "count": 742
+    },
+    {
+      "event_id": 5007,
+      "count": 433
+    },
+    {
+      "event_id": 4688,
+      "count": 104
+    },
+    {
+      "event_id": 600,
+      "count": 103
+    },
+    {
+      "event_id": 4104,
+      "count": 76
+    },
+    {
+      "event_id": 7040,
+      "count": 59
+    },
+    {
+      "event_id": 4648,
+      "count": 42
+    },
+    {
+      "event_id": 2001,
+      "count": 40
+    },
+    {
+      "event_id": 2010,
+      "count": 28
+    },
+    {
+      "event_id": 400,
+      "count": 15
+    },
+    {
+      "event_id": 7045,
+      "count": 13
+    },
+    {
+      "event_id": 4634,
+      "count": 12
+    },
+    {
+      "event_id": 4100,
+      "count": 10
+    },
+    {
+      "event_id": 7026,
+      "count": 9
+    }
+  ],
+  "top_alert_rules": [
+    {
+      "rule": "PS ScriptBlock",
+      "count": 65
+    },
+    {
+      "rule": "Service Installed",
+      "count": 13
+    },
+    {
+      "rule": "Failed Logon",
+      "count": 4
+    },
+    {
+      "rule": "Suspicious PowerShell Command",
+      "count": 4
+    },
+    {
+      "rule": "Account Created",
+      "count": 3
+    },
+    {
+      "rule": "Defender Action Taken",
+      "count": 1
+    },
+    {
+      "rule": "Service Hang",
+      "count": 1
+    },
+    {
+      "rule": "Defender Detection",
+      "count": 1
+    }
+  ],
+  "top_failed_logon_targets": {
+    "(inconnu)": 6
+  },
+  "mitre_techniques": [
+    {
+      "technique": "T1078.002",
+      "tactic": "Privilege Escalation",
+      "name": "Valid Accounts: Domain Accounts",
+      "count": 742
+    },
+    {
+      "technique": "T1562.001",
+      "tactic": "Defense Evasion",
+      "name": "Impair Defenses: Disable or Modify Tools",
+      "count": 435
+    },
+    {
+      "technique": "T1059",
+      "tactic": "Execution",
+      "name": "Command and Scripting Interpreter",
+      "count": 106
+    },
+    {
+      "technique": "T1059.001",
+      "tactic": "Execution",
+      "name": "PowerShell",
+      "count": 76
+    },
+    {
+      "technique": "T1078",
+      "tactic": "Defense Evasion",
+      "name": "Valid Accounts",
+      "count": 42
+    },
+    {
+      "technique": "T1543.003",
+      "tactic": "Persistence, Privilege Escalation",
+      "name": "Create or Modify System Process: Windows Service",
+      "count": 13
+    },
+    {
+      "technique": "T1547.010",
+      "tactic": "Persistence",
+      "name": "Services Registry Autoruns",
+      "count": 9
+    },
+    {
+      "technique": "T1098",
+      "tactic": "Persistence",
+      "name": "Account Manipulation: Add to Group",
+      "count": 7
+    },
+    {
+      "technique": "T1110.001",
+      "tactic": "Credential Access",
+      "name": "Password Guessing",
+      "count": 6
+    },
+    {
+      "technique": "T1136.001",
+      "tactic": "Persistence",
+      "name": "Create Account: Local Account",
+      "count": 3
+    }
+  ],
+  "compromise_scores": {
+    "WIN-69I37295G9V": {
+      "score": 100,
+      "by_severity": {
+        "MEDIUM": 123,
+        "HIGH": 6,
+        "INFO": 63,
+        "LOW": 62
+      },
+      "events": 254,
+      "phases": [
+        "persistence"
+      ],
+      "first_alert": "2026-06-16 20:47:19",
+      "last_alert": "2026-06-16 20:50:40",
+      "level": "CRITICAL"
+    },
+    "windows": {
+      "score": 100,
+      "by_severity": {
+        "MEDIUM": 492,
+        "INFO": 931,
+        "LOW": 749,
+        "HIGH": 88,
+        "CRITICAL": 1
+      },
+      "events": 2261,
+      "phases": [
+        "discovery",
+        "execution",
+        "persistence"
+      ],
+      "first_alert": "2026-06-16 20:53:33",
+      "last_alert": "2026-06-18 12:32:15",
+      "level": "CRITICAL"
+    }
+  },
+  "iocs": {
+    "ips": [
+      "1.0.0.0"
+    ],
+    "domains": [
+      "eicar.com",
+      "go.microsoft.com",
+      "wdcp.microsoft.com",
+      "wdcpalt.microsoft.com"
+    ],
+    "hashes": [
+      "00557defda1540cdae8bcc4fe55d9f2263ab78a0",
+      "19e15e1a9b92a8661dd32671268a221f2353876c",
+      "25708774d71deec5a922292838dcd53c1057f271",
+      "31AD6648F8104138C738F39EA4320133393E3A18CC02296EF97C2AC9EF6731D0",
+      "338bac1262f2bc16cb5c247598c8f978fed6d551",
+      "34c0e56f7e7c4bdfd2afbab30f4e8826ff001cc8",
+      "4348A0E9444C78CB265E058D5E8944B4D84F9662BD26DB257F8934A443C70161",
+      "485a9172c6323604da7e3ff1067fca5a9278c5d7",
+      "4f3c49df96e1b2312d99c53622c9d3874ea0021a",
+      "5472546ed17e7bcb0ae4ed7653b7f2ba19c594d2",
+      "5ed1fb136a7920d8affba9744c5714919ba0e858",
+      "60468f38f54c1db6d4d701af089572da81f8fd0b",
+      "639db105188704d1dfa1e98e18758c2198018acd",
+      "64a8171f3b89cbcc55aa34d6e1fd95bbcfcc494b",
+      "698bb113b772ffff50ea5871e1367a6ee3863c91",
+      "751534a2c3d9afdc71d47d2ec71af0109d3ecc30",
+      "7c5a3c8cd1c27637fccdfe145b3bb35f386f3917",
+      "8075425332f3b8502cb208ba0c29fccb380e4758",
+      "822550cef88a80276c86c8fb71a76258a43b997f",
+      "87435ddc4a2e63f46fcf45cb0617576b23bab7d8",
+      "8e7c6385ca344d1ce0eefebad02eeccd25d49bb8",
+      "918106212333f75010da9580323781ad8370a1c6",
+      "9790374fdb589eb5123c64b370ef82642c26724f",
+      "994e6a663e254c09c374ea7cedcab001f5830175",
+      "CB3CCBB76031E5E0138F8DD39A23F9DE47FFC35E43C1144CEA27D46A5AB1CB5F",
+      "af3dd0dffebdecba94da991bb392c53732a462b8",
+      "c94a30ad6fef495414dabfe982f809e10019e82ea4e55ebc1e083de37e93c7bf",
+      "eb25f06f7527c3faccdea04212e1d734eff2520b",
+      "f66d7d528df80f88a7f1d66be3bf678b0735d993",
+      "f760322ef088ad574233f44565bb653055cd4734",
+      "fe4b870d1f5a6961c90ebcc6fc87a36147217cd8",
+      "ffa89b36c1af30015a7775ffaa9ea3cd09d2a307"
+    ]
+  },
+  "attack_chains": {
+    "WIN-69I37295G9V": [
+      {
+        "phase": "Initial Access",
+        "phase_id": "initial_access",
+        "description": "Point d'entree initial",
+        "event_count": 3,
+        "first_seen": "2026-06-16 20:47:20",
+        "last_seen": "2026-06-16 20:47:51",
+        "highest_sev": "MEDIUM",
+        "sample_rules": [
+          "Explicit Credentials"
+        ]
+      },
+      {
+        "phase": "Persistence",
+        "phase_id": "persistence",
+        "description": "Maintien de l'acces",
+        "event_count": 9,
+        "first_seen": "2026-06-16 20:47:19",
+        "last_seen": "2026-06-16 20:50:40",
+        "highest_sev": "MEDIUM",
+        "sample_rules": [
+          "Account Created",
+          "Account Disabled",
+          "Boot Driver Loaded",
+          "Service Installed"
+        ]
+      },
+      {
+        "phase": "Privilege Escalation",
+        "phase_id": "privilege_escalation",
+        "description": "Elevation de privileges",
+        "event_count": 3,
+        "first_seen": "2026-06-16 20:47:19",
+        "last_seen": "2026-06-16 20:48:26",
+        "highest_sev": "MEDIUM",
+        "sample_rules": [
+          "Group Member Added"
+        ]
+      },
+      {
+        "phase": "Defense Evasion",
+        "phase_id": "defense_evasion",
+        "description": "Contournement des defenses",
+        "event_count": 99,
+        "first_seen": "2026-06-16 20:48:33",
+        "last_seen": "2026-06-16 20:50:57",
+        "highest_sev": "MEDIUM",
+        "sample_rules": [
+          "Defender Config Change"
+        ]
+      },
+      {
+        "phase": "Discovery",
+        "phase_id": "discovery",
+        "description": "Reconnaissance interne",
+        "event_count": 3,
+        "first_seen": "2026-06-16 20:48:28",
+        "last_seen": "2026-06-16 20:52:28",
+        "highest_sev": "MEDIUM",
+        "sample_rules": [
+          "Service Error"
+        ]
+      },
+      {
+        "phase": "Execution",
+        "phase_id": "execution",
+        "description": "Execution de code",
+        "event_count": 12,
+        "first_seen": "2026-06-16 20:47:08",
+        "last_seen": "2026-06-16 20:47:19",
+        "highest_sev": "MEDIUM",
+        "sample_rules": [
+          "Process Created"
+        ]
+      }
+    ],
+    "windows": [
+      {
+        "phase": "Initial Access",
+        "phase_id": "initial_access",
+        "description": "Point d'entree initial",
+        "event_count": 39,
+        "first_seen": "2026-06-16 20:53:21",
+        "last_seen": "2026-06-18 12:50:49",
+        "highest_sev": "MEDIUM",
+        "sample_rules": [
+          "Explicit Credentials"
+        ]
+      },
+      {
+        "phase": "Brute Force",
+        "phase_id": "brute_force",
+        "description": "Tentatives d'authentification",
+        "event_count": 6,
+        "first_seen": "2026-06-17 16:35:07",
+        "last_seen": "2026-06-17 17:20:11",
+        "highest_sev": "MEDIUM",
+        "sample_rules": [
+          "Failed Logon"
+        ]
+      },
+      {
+        "phase": "Persistence",
+        "phase_id": "persistence",
+        "description": "Maintien de l'acces",
+        "event_count": 20,
+        "first_seen": "2026-06-16 20:53:33",
+        "last_seen": "2026-06-18 12:39:08",
+        "highest_sev": "MEDIUM",
+        "sample_rules": [
+          "Account Created",
+          "Account Enabled",
+          "Boot Driver Loaded",
+          "Service Installed"
+        ]
+      },
+      {
+        "phase": "Privilege Escalation",
+        "phase_id": "privilege_escalation",
+        "description": "Elevation de privileges",
+        "event_count": 4,
+        "first_seen": "2026-06-16 20:53:33",
+        "last_seen": "2026-06-17 16:14:57",
+        "highest_sev": "MEDIUM",
+        "sample_rules": [
+          "Group Member Added"
+        ]
+      },
+      {
+        "phase": "Defense Evasion",
+        "phase_id": "defense_evasion",
+        "description": "Contournement des defenses",
+        "event_count": 336,
+        "first_seen": "2026-06-16 20:52:57",
+        "last_seen": "2026-06-18 12:58:02",
+        "highest_sev": "MEDIUM",
+        "sample_rules": [
+          "Defender Config Change"
+        ]
+      },
+      {
+        "phase": "Discovery",
+        "phase_id": "discovery",
+        "description": "Reconnaissance interne",
+        "event_count": 6,
+        "first_seen": "2026-06-16 20:52:59",
+        "last_seen": "2026-06-18 12:41:30",
+        "highest_sev": "MEDIUM",
+        "sample_rules": [
+          "Service Error",
+          "Service Hang"
+        ]
+      },
+      {
+        "phase": "Execution",
+        "phase_id": "execution",
+        "description": "Execution de code",
+        "event_count": 170,
+        "first_seen": "2026-06-16 20:53:15",
+        "last_seen": "2026-06-18 12:38:30",
+        "highest_sev": "MEDIUM",
+        "sample_rules": [
+          "Defender Action Taken",
+          "Defender Detection",
+          "PS ScriptBlock",
+          "Process Created"
+        ]
+      }
+    ]
+  }
+}

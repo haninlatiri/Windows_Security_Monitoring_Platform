@@ -1,0 +1,606 @@
+RAPPORT COMPLET - MINI-SOC WINDOWS
+==================================
+
+Date du rapport              : 2026-06-18
+Rapport source               : output/rapport_soc.md
+Statistiques source          : output/stats.json
+Timeline source              : output/timeline.csv
+Alertes source               : output/alerts.csv
+Periode analysee             : 2026-06-16 20:47:08 -> 2026-06-18 13:02:55
+Nombre de journaux analyses  : 5
+Nombre total d'evenements    : 2515
+Nombre total d'alertes       : 92
+Niveau de risque global      : CRITIQUE
+
+
+1. RESUME EXECUTIF
+==================
+
+L'analyse des journaux Windows met en evidence un niveau de risque global
+CRITIQUE. Deux machines ressortent avec un score de compromission maximal
+de 100/100 :
+
+- WIN-69I37295G9V
+- windows
+
+Les signaux les plus importants sont :
+
+- 1 alerte CRITICAL liee a une detection Microsoft Defender.
+- 87 alertes HIGH, principalement PowerShell ScriptBlock, installations de
+  services et creations de comptes.
+- 4 alertes MEDIUM liees a des echecs de connexion.
+- Plusieurs changements de configuration Defender, indiquant un risque de
+  contournement ou de modification des defenses.
+- Des executions PowerShell avec contournement de politique d'execution et
+  des commandes suspectes.
+- Des services installes, dont des pilotes et services systeme, a verifier.
+
+Conclusion operationnelle : les machines concernees doivent etre considerees
+comme potentiellement compromises jusqu'a preuve du contraire. Une action
+immediate est recommandee : isolation, preservation des preuves, verification
+des comptes, revue des services installes et analyse complete Defender/EDR.
+
+
+2. PERIMETRE ET SOURCES
+=======================
+
+Le mini-SOC se compose de trois parties :
+
+1. Collecte des journaux
+   Script : logs.ps1
+   Role   : exporter les journaux Windows au format CSV.
+
+2. Analyse et detection
+   Script : soc_analyzer.py
+   Role   : lire les CSV, classifier les evenements, generer une timeline,
+            produire les alertes, les statistiques et le rapport.
+
+3. Visualisation
+   Script : dashboard.py
+   Role   : afficher les resultats dans un tableau de bord Streamlit.
+
+Journaux analyses :
+
+- security
+- system
+- defender_operational
+- powershell_classic
+- powershell_operational
+
+Artefacts produits :
+
+- output/timeline.csv    : timeline complete des evenements
+- output/alerts.csv      : liste detaillee des alertes SOC
+- output/stats.json      : statistiques structurees
+- output/rapport_soc.md  : rapport synthetique Markdown
+- output/soc-report.html : rapport HTML
+- output/rapport_complet_mini_soc.txt : present rapport texte
+
+
+3. METHODOLOGIE D'ANALYSE
+=========================
+
+Les evenements Windows sont classes par :
+
+- gravite : CRITICAL, HIGH, MEDIUM, LOW, INFO
+- categorie : Security, System, PowerShell, Defender, Unknown
+- journal source
+- identifiant d'evenement Windows
+- regle SOC associee
+- machine concernee
+- utilisateur ou SID associe
+
+Les detections reposent notamment sur les Event ID suivants :
+
+- 4625 : echec de connexion
+- 4648 : utilisation d'identifiants explicites
+- 4672 : privileges speciaux attribues
+- 4688 : creation de processus
+- 4720 : creation de compte
+- 4732 : ajout a un groupe local securise
+- 7045 : service installe
+- 7022 : service bloque
+- 4104 : ScriptBlock PowerShell
+- 1116 : detection Defender
+- 1117 : action Defender
+- 5007 : changement de configuration Defender
+
+L'analyse inclut aussi :
+
+- un score de compromission par machine
+- une chaine d'attaque par phase
+- un mapping MITRE ATT&CK
+- une extraction d'IOCs
+- des recommandations de remediation
+
+
+4. STATISTIQUES GLOBALES
+========================
+
+Total evenements : 2515
+Total alertes    : 92
+
+Repartition des evenements par gravite :
+
+- CRITICAL : 1
+- HIGH     : 94
+- MEDIUM   : 615
+- LOW      : 811
+- INFO     : 994
+
+Repartition des alertes par gravite :
+
+- CRITICAL : 1
+- HIGH     : 87
+- MEDIUM   : 4
+- LOW      : 0
+- INFO     : 0
+
+Repartition des evenements par journal :
+
+- security               : 1705
+- defender_operational   : 515
+- powershell_classic     : 119
+- system                 : 90
+- powershell_operational : 86
+
+Repartition par categorie :
+
+- Security   : 1705
+- PowerShell : 205
+- System     : 90
+- Unknown    : 515
+
+
+5. EVENT ID LES PLUS FREQUENTS
+==============================
+
+- 4624 : 782 occurrences - ouvertures de session reussies
+- 4672 : 742 occurrences - privileges speciaux
+- 5007 : 433 occurrences - changement de configuration Defender
+- 4688 : 104 occurrences - creation de processus
+- 600  : 103 occurrences
+- 4104 : 76 occurrences - PowerShell ScriptBlock
+- 7040 : 59 occurrences - modification du type de demarrage d'un service
+- 4648 : 42 occurrences - identifiants explicites
+- 2001 : 40 occurrences
+- 2010 : 28 occurrences
+- 400  : 15 occurrences
+- 7045 : 13 occurrences - service installe
+- 4634 : 12 occurrences
+- 4100 : 10 occurrences - erreur moteur PowerShell
+- 7026 : 9 occurrences - pilote de demarrage charge
+
+Lecture SOC :
+
+- La frequence elevee de l'Event ID 4672 montre de nombreuses ouvertures de
+  session avec privileges speciaux. Ce volume doit etre rapproche des comptes
+  administrateurs legitimes.
+- Les 433 evenements 5007 indiquent de nombreux changements de configuration
+  Defender. Ce point est prioritaire car il peut correspondre a une tentative
+  de desactivation, d'exclusion ou de modification de la protection.
+- Les 76 evenements 4104 indiquent une activite PowerShell visible via la
+  journalisation ScriptBlock. Plusieurs alertes HIGH y sont associees.
+
+
+6. PRINCIPALES REGLES D'ALERTE
+==============================
+
+- PS ScriptBlock                : 65 occurrences
+- Service Installed             : 13 occurrences
+- Failed Logon                  : 4 occurrences
+- Suspicious PowerShell Command : 4 occurrences
+- Account Created               : 3 occurrences
+- Defender Action Taken         : 1 occurrence
+- Service Hang                  : 1 occurrence
+- Defender Detection            : 1 occurrence
+
+Interpretation :
+
+Les alertes sont dominees par PowerShell. Le volume de ScriptBlock, combine
+aux commandes suspectes et aux changements Defender, rend plausible une
+sequence d'execution et de defense evasion. Les installations de services
+sont aussi importantes car elles peuvent etre liees a de la persistance.
+
+
+7. MACHINES CONCERNEES
+======================
+
+Machine : WIN-69I37295G9V
+-------------------------
+
+Score de compromission : 100/100
+Niveau                 : CRITICAL
+Evenements             : 254
+Premiere alerte        : 2026-06-16 20:47:19
+Derniere alerte        : 2026-06-16 20:50:40
+Phase critique relevee : persistence
+
+Repartition par gravite :
+
+- HIGH   : 6
+- MEDIUM : 123
+- LOW    : 62
+- INFO   : 63
+
+Phases observees :
+
+- Initial Access         : 3 evenements
+- Persistence            : 9 evenements
+- Privilege Escalation   : 3 evenements
+- Defense Evasion        : 99 evenements
+- Discovery              : 3 evenements
+- Execution              : 12 evenements
+
+Elements notables :
+
+- Creation du compte WDAGUtilityAccount.
+- Utilisation d'identifiants explicites.
+- Ajout de membre a un groupe local securise.
+- Installation de plusieurs services ou pilotes.
+- Nombreux changements de configuration Defender.
+
+
+Machine : windows
+-----------------
+
+Score de compromission : 100/100
+Niveau                 : CRITICAL
+Evenements             : 2261
+Premiere alerte        : 2026-06-16 20:53:33
+Derniere alerte        : 2026-06-18 12:32:15
+Phases critiques       : discovery, execution, persistence
+
+Repartition par gravite :
+
+- CRITICAL : 1
+- HIGH     : 88
+- MEDIUM   : 492
+- LOW      : 749
+- INFO     : 931
+
+Phases observees :
+
+- Initial Access         : 39 evenements
+- Brute Force            : 6 evenements
+- Persistence            : 20 evenements
+- Privilege Escalation   : 4 evenements
+- Defense Evasion        : 336 evenements
+- Discovery              : 6 evenements
+- Execution              : 170 evenements
+
+Elements notables :
+
+- Creation d'un compte local.
+- Echecs de connexion repetes.
+- Activite PowerShell importante.
+- ExecutionPolicy Bypass observee.
+- Requetes web sortantes via PowerShell.
+- Detection Defender liee a Virus:DOS/EICAR_Test_File.
+- Action Defender appliquee.
+- Installation de services VirtualBox et Microsoft Defender.
+
+
+8. CHRONOLOGIE DES FAITS MARQUANTS
+==================================
+
+2026-06-16 20:47:08
+  Debut de la timeline sur WIN-69I37295G9V avec creation de processus.
+
+2026-06-16 20:47:19
+  Creation d'un compte utilisateur sur WIN-69I37295G9V.
+
+2026-06-16 20:48:36 -> 2026-06-16 20:50:40
+  Plusieurs services ou pilotes sont installes sur WIN-69I37295G9V.
+
+2026-06-16 20:53:33
+  Creation d'un compte utilisateur sur la machine windows.
+
+2026-06-16 20:56:28 -> 2026-06-16 20:56:51
+  Installation de services et pilotes VirtualBox sur windows.
+
+2026-06-17 16:13:12
+  Creation d'un compte sur windows par vboxuser.
+
+2026-06-17 16:35:07 -> 2026-06-17 17:20:11
+  Echecs de connexion repetes sur windows.
+
+2026-06-17 17:24:54 -> 2026-06-18 02:19:33
+  Forte activite PowerShell ScriptBlock sur windows.
+
+2026-06-18 01:52:03
+  Commandes PowerShell suspectes detectees :
+  - requete web sortante
+  - desactivation ou exclusion Defender
+
+2026-06-18 01:54:48
+  Alerte CRITICAL Defender Detection :
+  Virus:DOS/EICAR_Test_File.
+
+2026-06-18 01:55:56
+  Defender applique une action de remediation.
+
+2026-06-18 02:12:16
+  Execution PowerShell :
+  Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass.
+
+2026-06-18 12:32:15
+  Service Hang : Windows Search en attente de demarrage.
+
+
+9. MAPPING MITRE ATT&CK
+=======================
+
+- T1078.002 - Privilege Escalation - Valid Accounts: Domain Accounts
+  Occurrences : 742
+
+- T1562.001 - Defense Evasion - Impair Defenses: Disable or Modify Tools
+  Occurrences : 435
+
+- T1059 - Execution - Command and Scripting Interpreter
+  Occurrences : 106
+
+- T1059.001 - Execution - PowerShell
+  Occurrences : 76
+
+- T1078 - Defense Evasion - Valid Accounts
+  Occurrences : 42
+
+- T1543.003 - Persistence, Privilege Escalation
+  Create or Modify System Process: Windows Service
+  Occurrences : 13
+
+- T1547.010 - Persistence - Services Registry Autoruns
+  Occurrences : 9
+
+- T1098 - Persistence - Account Manipulation: Add to Group
+  Occurrences : 7
+
+- T1110.001 - Credential Access - Password Guessing
+  Occurrences : 6
+
+- T1136.001 - Persistence - Create Account: Local Account
+  Occurrences : 3
+
+
+10. INDICATEURS DE COMPROMISSION
+================================
+
+Adresses IP :
+
+- 1.0.0.0
+
+Domaines :
+
+- eicar.com
+- go.microsoft.com
+- wdcp.microsoft.com
+- wdcpalt.microsoft.com
+
+Hashes observes :
+
+- 00557defda1540cdae8bcc4fe55d9f2263ab78a0
+- 19e15e1a9b92a8661dd32671268a221f2353876c
+- 25708774d71deec5a922292838dcd53c1057f271
+- 31AD6648F8104138C738F39EA4320133393E3A18CC02296EF97C2AC9EF6731D0
+- 338bac1262f2bc16cb5c247598c8f978fed6d551
+- 34c0e56f7e7c4bdfd2afbab30f4e8826ff001cc8
+- 4348A0E9444C78CB265E058D5E8944B4D84F9662BD26DB257F8934A443C70161
+- 485a9172c6323604da7e3ff1067fca5a9278c5d7
+- 4f3c49df96e1b2312d99c53622c9d3874ea0021a
+- 5472546ed17e7bcb0ae4ed7653b7f2ba19c594d2
+- 5ed1fb136a7920d8affba9744c5714919ba0e858
+- 60468f38f54c1db6d4d701af089572da81f8fd0b
+- 639db105188704d1dfa1e98e18758c2198018acd
+- 64a8171f3b89cbcc55aa34d6e1fd95bbcfcc494b
+- 698bb113b772ffff50ea5871e1367a6ee3863c91
+- 751534a2c3d9afdc71d47d2ec71af0109d3ecc30
+- 7c5a3c8cd1c27637fccdfe145b3bb35f386f3917
+- 8075425332f3b8502cb208ba0c29fccb380e4758
+- 822550cef88a80276c86c8fb71a76258a43b997f
+- 87435ddc4a2e63f46fcf45cb0617576b23bab7d8
+- 8e7c6385ca344d1ce0eefebad02eeccd25d49bb8
+- 918106212333f75010da9580323781ad8370a1c6
+- 9790374fdb589eb5123c64b370ef82642c26724f
+- 994e6a663e254c09c374ea7cedcab001f5830175
+- CB3CCBB76031E5E0138F8DD39A23F9DE47FFC35E43C1144CEA27D46A5AB1CB5F
+- af3dd0dffebdecba94da991bb392c53732a462b8
+- c94a30ad6fef495414dabfe982f809e10019e82ea4e55ebc1e083de37e93c7bf
+- eb25f06f7527c3faccdea04212e1d734eff2520b
+- f66d7d528df80f88a7f1d66be3bf678b0735d993
+- f760322ef088ad574233f44565bb653055cd4734
+- fe4b870d1f5a6961c90ebcc6fc87a36147217cd8
+- ffa89b36c1af30015a7775ffaa9ea3cd09d2a307
+
+Remarque : la detection EICAR est un fichier de test antivirus standard.
+Elle confirme que Defender detecte et traite les menaces, mais dans un
+contexte SOC elle reste une alerte critique a tracer car elle implique une
+execution ou presence d'un echantillon de test malveillant.
+
+
+11. ANALYSE DES RISQUES
+=======================
+
+Risque 1 : Execution PowerShell suspecte
+----------------------------------------
+
+Les alertes 4104 montrent une activite PowerShell importante, avec notamment
+des commandes liees a Defender et a ExecutionPolicy Bypass. Ce comportement
+est compatible avec de l'administration legitime, mais aussi avec une phase
+d'execution ou de contournement.
+
+Impact possible :
+
+- execution de code
+- telechargement distant
+- modification de la posture de securite
+- persistence via scripts ou services
+
+Priorite : Haute
+
+
+Risque 2 : Modification des defenses
+------------------------------------
+
+Les 433 evenements Defender Config Change et les alertes de commandes
+PowerShell suspectes indiquent que la configuration Defender doit etre
+verifiee.
+
+Impact possible :
+
+- exclusions abusives
+- protection temps reel modifiee
+- reduction de la detection
+- masquage d'activite malveillante
+
+Priorite : Haute
+
+
+Risque 3 : Persistence par service
+----------------------------------
+
+13 alertes Service Installed ont ete relevees. Certaines semblent liees a
+VirtualBox ou Microsoft Defender, mais chaque installation de service doit
+etre validee par son chemin, son editeur, son hash et son contexte.
+
+Impact possible :
+
+- persistence apres redemarrage
+- execution avec privileges eleves
+- chargement de pilote
+
+Priorite : Haute
+
+
+Risque 4 : Comptes et privileges
+--------------------------------
+
+Des creations de comptes, ajouts a des groupes et nombreuses ouvertures de
+session avec privileges speciaux sont observees.
+
+Impact possible :
+
+- creation d'un compte de persistence
+- elevation de privileges
+- utilisation de comptes valides
+
+Priorite : Haute
+
+
+Risque 5 : Echecs de connexion
+------------------------------
+
+6 echecs de connexion sont observes sur la cible "(inconnu)".
+
+Impact possible :
+
+- tentative de brute force
+- erreur de service ou script
+- authentification incorrecte repetee
+
+Priorite : Moyenne
+
+
+12. RECOMMANDATIONS IMMEDIATES
+==============================
+
+1. Isoler les machines critiques
+   Machines : WIN-69I37295G9V et windows.
+   Objectif : limiter tout mouvement lateral ou persistance active.
+
+2. Preserver les preuves
+   Conserver les journaux, les CSV, les fichiers suspects, les hashes et les
+   sorties Defender avant toute remediation destructive.
+
+3. Verifier Microsoft Defender
+   Controler :
+   - etat de la protection temps reel
+   - exclusions configurees
+   - historique de detection
+   - actions appliquees
+   - statut des signatures
+
+4. Analyser les commandes PowerShell
+   Extraire les ScriptBlocks complets autour de :
+   - 2026-06-17 17:24:54
+   - 2026-06-18 01:52:03
+   - 2026-06-18 02:12:16
+   - 2026-06-18 02:19:33
+
+5. Revoir les services installes
+   Pour chaque Event ID 7045, verifier :
+   - nom du service
+   - chemin ImagePath
+   - signature numerique
+   - hash du binaire
+   - date de creation
+   - compte de service
+
+6. Auditer les comptes
+   Verifier les comptes crees et les groupes modifies. Desactiver tout compte
+   non justifie et forcer la rotation des mots de passe sensibles.
+
+7. Lancer une analyse complete
+   Executer une analyse complete Defender ou EDR sur les machines critiques.
+
+8. Verifier les connexions reseau
+   Rechercher les connexions sortantes autour des alertes PowerShell, en
+   particulier les commandes de type iwr/curl.
+
+
+13. RECOMMANDATIONS DE DURCISSEMENT
+===================================
+
+- Centraliser les journaux dans un SIEM : Wazuh, Splunk, ELK ou equivalent.
+- Activer durablement PowerShell ScriptBlockLogging et ModuleLogging.
+- Activer la journalisation des lignes de commande pour l'Event ID 4688.
+- Surveiller les creations de comptes et modifications de groupes sensibles.
+- Mettre en place une politique stricte pour ExecutionPolicy et AppLocker ou
+  Windows Defender Application Control.
+- Bloquer ou surveiller les interpreteurs abusables : powershell.exe,
+  pwsh.exe, wscript.exe, cscript.exe, mshta.exe, rundll32.exe, regsvr32.exe.
+- Mettre en place des alertes sur les modifications Defender.
+- Auditer regulierement les services installes et les taches planifiees.
+- Appliquer le principe du moindre privilege.
+- Durcir la politique de mots de passe et de verrouillage de compte.
+- Sauvegarder regulierement les journaux critiques pour eviter la perte de
+  preuves.
+
+
+14. LIMITES DE L'ANALYSE
+========================
+
+- Les donnees proviennent des journaux disponibles dans le dossier logs.
+- L'analyse ne remplace pas une investigation forensic complete.
+- Certains evenements peuvent etre legitimes dans un environnement de test ou
+  de machine virtuelle, notamment les services VirtualBox et le fichier EICAR.
+- Les messages tronques dans les CSV peuvent masquer des details utiles.
+- Les IOCs doivent etre valides avant blocage global, notamment les domaines
+  Microsoft legitimes.
+- Le niveau CRITIQUE est base sur la combinaison des signaux SOC et doit etre
+  confirme par l'investigation humaine.
+
+
+15. CONCLUSION
+==============
+
+Le mini-SOC a detecte une activite significative sur deux machines Windows,
+avec un score critique sur les deux hotes. Les alertes les plus importantes
+concernent PowerShell, Microsoft Defender, les installations de services et
+les changements de comptes ou privileges.
+
+La priorite est de traiter ce cas comme un incident de securite :
+
+- isoler les machines
+- conserver les preuves
+- analyser les ScriptBlocks PowerShell
+- verifier Defender
+- auditer les comptes et services
+- confirmer si l'activite correspond a un test controle ou a une compromission
+
+Le dispositif Mini-SOC fournit une base exploitable pour la detection, la
+correlation et la production d'artefacts d'investigation.
+
+
+FIN DU RAPPORT
+==============
